@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumina — AI Jewellery Advisor</title>
+  <link rel="stylesheet" href="style.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet" />
+</head>
+
+<body>
+
+  <!-- Auth Overlay -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">◆</div>
+        <h2 id="authTitle">Welcome to Lumina</h2>
+        <p id="authDesc">Your luxury AI jewellery advisor</p>
+      </div>
+
+      <form class="auth-form" id="authForm">
+        <div class="form-group" id="nameGroup" style="display: none;">
+          <label for="username">Full Name</label>
+          <input type="text" id="username" placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="name@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="auth-btn" id="authBtn">Log In</button>
+
+      </form>
+
+      <div class="auth-footer">
+        <span id="toggleText">Don't have an account?</span>
+        <a id="toggleAuth">Sign Up</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Animated mesh background -->
+
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Floating particles -->
+  <div class="particles" id="particles"></div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="logo-ring">
+            <div class="glowing-diamond logo-size">💎</div>
+          </div>
+          <div class="brand-text">
+            <h1>Lumina</h1>
+            <p>AI Jewellery Advisor</p>
+          </div>
+        </div>
+
+        <div class="model-badge">
+        </div>
+        <button id="newChatBtn" class="new-chat-btn"><span>+</span> New Consultation</button>
+      </div>
+
+
+      <div class="sep"></div>
+
+      <div class="chat-history-wrap">
+        <p class="nav-label">✦ Recent Consultations</p>
+        <div class="chat-history" id="chatHistory">
+          <!-- History items will be injected here -->
+          <p class="empty-history">No past consultations</p>
+        </div>
+      </div>
+
+
+      <div class="sidebar-footer">
+
+        <div class="api-input-wrap">
+          <label>⚙️ Backend Status</label>
+          <div class="server-status" id="serverStatusBox">
+            <span class="server-dot" id="serverDot"></span>
+            <span id="serverStatusLabel">Checking server...</span>
+          </div>
+        </div>
+        <button id="clearBtn" class="clear-btn">🗑 Clear Chat</button>
+        <button id="statsBtn" class="stats-btn">📊 Usage Stats</button>
+        <button id="logoutBtn" class="logout-btn">🚪 Log Out</button>
+      </div>
+
+    </aside>
+
+    <!-- Main Chat -->
+    <main class="chat-area">
+      <header class="chat-header">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="header-center">
+          <div class="advisor-avatar">
+            <span>L</span>
+            <div class="status-dot"></div>
+          </div>
+          <div class="advisor-info">
+            <h2>Lumina</h2>
+            <span id="statusText">Powered by Gemini AI</span>
+          </div>
+        </div>
+        <button class="theme-toggle" id="themeToggle" title="Toggle Theme">🌓</button>
+        <div class="header-gems">◆ ◇ ◆</div>
+
+      </header>
+
+      <div class="messages" id="messages">
+        <div class="welcome-card" id="welcomeCard">
+          <div class="glowing-diamond welcome-size">💎</div>
+          <h3>Welcome to <em>Lumina</em></h3>
+          <p>Your luxury AI-powered jewellery advisor, now enhanced with <strong>Google Gemini AI</strong>. Ask me
+            anything about rings, necklaces, gemstones, styling, and more.</p>
+          <div class="api-notice" id="apiNotice">
+            <span>⚙️</span>
+            <span>Run python server.py in your terminal to start the backend.</span>
+          </div>
+          <div class="welcome-chips">
+            <span class="chip" data-msg="What's trending in jewellery right now in 2026?">✦ Trending Now</span>
+            <span class="chip" data-msg="Help me pick a unique birthday gift for my mother who loves jewellery">✦ Gift
+              Ideas</span>
+            <span class="chip" data-msg="What metal is best for people with sensitive skin?">✦ Skin-Safe Metals</span>
+            <span class="chip" data-msg="I have a budget of ₹1,00,000, what fine jewellery can I buy?">✦ Budget Guide</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="typing-indicator" id="typingIndicator">
+        <div class="typing-avatar">L</div>
+        <div class="typing-content">
+          <div class="typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <p>Lumina is crafting a response…</p>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <div class="input-actions">
+            <button id="micBtn" title="Voice Input" class="icon-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </button>
+            <button id="uploadBtn" title="Identify Jewellery" class="icon-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+            </button>
+            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+          </div>
+          <textarea id="userInput" placeholder="Ask about rings, necklaces, gemstones, styling…" rows="1"></textarea>
+          <button id="sendBtn" title="Send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+        <p class="disclaimer">Lumina · Powered by Google Gemini 2.0 Flash · For inspiration only</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Stats Modal -->
+  <div class="modal-overlay" id="statsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📊 Lumina Analytics</h3>
+        <button class="close-modal" id="closeStats">✕</button>
+      </div>
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-item">
+          <span class="stat-val" id="statTotal">0</span>
+          <span class="stat-label">Total Queries</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-val" id="statGemini">0</span>
+          <span class="stat-label">AI Responses</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-val" id="statFallback">0</span>
+          <span class="stat-label">Fallback Responses</span>
+        </div>
+      </div>
+      <div class="popular-topics">
+        <h4>Popular Topics</h4>
+        <div id="topicsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
